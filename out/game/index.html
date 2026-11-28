@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunroot Isle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ffb46a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff0c8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #241a1f;
+    --cream: #fff3dc;
+    --peach: #ffb884;
+    --ember: #ff7a4d;
+    --teal: #2c4c52;
+    --panel: rgba(26, 34, 38, 0.82);
+    --panel-edge: rgba(255, 222, 184, 0.28);
+    --leaf: #8fd589;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #1b2226;
+    color: var(--cream);
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    user-select: none;
+  }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .layer { position: fixed; inset: 0; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ---------- shared screen chrome ---------- */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    z-index: 20;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    color: var(--peach);
+    opacity: 0.9;
+  }
+  .btn {
+    pointer-events: auto;
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #2a1c18;
+    background: linear-gradient(180deg, #ffe0ae, #ffb276);
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 30px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #9c4f33, 0 12px 28px rgba(0, 0, 0, 0.35);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #9c4f33, 0 16px 34px rgba(0, 0, 0, 0.4); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #9c4f33; }
+
+  /* ---------- title ---------- */
+  #title-screen {
+    background:
+      radial-gradient(ellipse at 50% 108%, rgba(255, 173, 104, 0.2), transparent 58%),
+      linear-gradient(180deg, rgba(16, 27, 33, 0.34) 0%, rgba(16, 27, 33, 0.04) 42%, rgba(16, 27, 33, 0.5) 100%);
+    justify-content: space-between;
+    padding: 6vh 6vw 5vh;
+  }
+  .title-top { text-align: center; margin-top: 2vh; }
+  .sunmark {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff6d8, #ffcf82 46%, #ff9556 74%, rgba(255, 120, 70, 0));
+    box-shadow: 0 0 60px rgba(255, 183, 112, 0.55);
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(48px, 9vw, 112px);
+    line-height: 0.9;
+    margin: 8px 0 10px;
+    letter-spacing: 0.02em;
+    color: #fff2d4;
+    text-shadow: 0 3px 0 #a9512f, 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+  h1 span { color: #ffd08a; }
+  .tagline {
+    font-size: clamp(15px, 2vw, 20px);
+    color: #ffe6c6;
+    opacity: 0.95;
+    letter-spacing: 0.04em;
+  }
+  .title-mid {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 980px;
+  }
+  .card {
+    flex: 1 1 220px;
+    max-width: 300px;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 16px;
+    padding: 16px 18px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--peach);
+    font-weight: 600;
+  }
+  .card p { margin: 0; font-size: 14px; line-height: 1.5; color: #f5e5cf; opacity: 0.9; }
+  .card strong { color: var(--leaf); font-weight: 600; }
+  .title-bottom { text-align: center; display: grid; gap: 18px; justify-items: center; }
+  .controls {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    color: #ffe9cd;
+    opacity: 0.85;
+  }
+  .key {
+    display: inline-block;
+    padding: 3px 7px;
+    margin-right: 5px;
+    border-radius: 5px;
+    background: rgba(255, 240, 214, 0.16);
+    border: 1px solid rgba(255, 240, 214, 0.3);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* ---------- HUD ---------- */
+  #hud { z-index: 10; }
+  .top-left { position: fixed; top: 22px; left: 22px; display: grid; gap: 10px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(5px);
+  }
+  .score-panel { padding: 12px 16px 14px; min-width: 250px; }
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10.5px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #ffd7a6;
+  }
+  .score-label .goal { letter-spacing: 0.12em; opacity: 0.7; }
+  .score-value {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    line-height: 1;
+    margin-top: 4px;
+    color: #fff6e2;
+  }
+  .score-value small { font-size: 17px; color: #ffcf94; opacity: 0.8; }
+  .pips { display: flex; gap: 4px; margin-top: 9px; }
+  .goal-line {
+    margin-top: 9px;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 236, 210, 0.62);
+  }
+  .seed-panel {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    min-width: 250px;
+  }
+  .seed-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d5f5b3, #7ccb7a);
+    box-shadow: 0 0 10px rgba(143, 213, 137, 0.6);
+  }
+  .seed-label {
+    font-size: 10.5px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #b9e6b4;
+  }
+  .seed-panel strong {
+    margin-left: auto;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: #f4ffe9;
+  }
+  .pip {
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 240, 214, 0.16);
+  }
+  .pip.on { background: linear-gradient(90deg, #ffd184, #ff8f5c); box-shadow: 0 0 8px rgba(255, 170, 100, 0.5); }
+
+  .rim-panel { padding: 10px 16px 12px; min-width: 250px; }
+  .rim-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .rim-title {
+    font-size: 10.5px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #9fd8c8;
+  }
+  .rim-time { font-family: Georgia, serif; font-size: 22px; color: #e8fff7; }
+  .rim-panel.warning { border-color: rgba(255, 118, 84, 0.75); animation: warnPulse 1s ease-in-out infinite; }
+  .rim-panel.warning .rim-title, .rim-panel.warning .rim-time { color: #ff9a78; }
+  .rim-bar { height: 4px; margin-top: 7px; border-radius: 3px; background: rgba(255, 240, 214, 0.14); overflow: hidden; }
+  .rim-fill { height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #7fbfb0, #d8f0e2); transition: width 160ms linear; }
+  .rim-panel.warning .rim-fill { background: linear-gradient(90deg, #ff9a6a, #ff5d47); }
+  @keyframes warnPulse {
+    0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25), 0 0 0 rgba(255, 100, 70, 0); }
+    50% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25), 0 0 22px rgba(255, 100, 70, 0.45); }
+  }
+
+  .top-right { position: fixed; top: 22px; right: 22px; display: grid; gap: 8px; justify-items: end; }
+  .isle-panel { padding: 10px 14px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #cfe7dc; text-align: right; }
+  .isle-panel strong { display: block; font-family: Georgia, serif; font-size: 22px; letter-spacing: 0.02em; color: #f2fff8; margin-top: 2px; }
+  .wave-tag { font-size: 10.5px; letter-spacing: 0.26em; text-transform: uppercase; color: #ffc79b; opacity: 0.9; }
+
+  #crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    z-index: 11;
+  }
+  #crosshair::before, #crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 245, 224, 0.9);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  }
+  #crosshair::before { left: 9px; top: 2px; width: 2px; height: 16px; }
+  #crosshair::after { top: 9px; left: 2px; height: 2px; width: 16px; }
+  #crosshair.target::before, #crosshair.target::after { background: #ffd08a; }
+
+  .hotbar-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    z-index: 12;
+  }
+  .hotbar { display: flex; gap: 7px; padding: 7px; }
+  .slot {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 11px;
+    background: rgba(20, 27, 30, 0.75);
+    border: 1px solid rgba(255, 232, 200, 0.18);
+    display: grid;
+    place-items: center;
+    transition: transform 110ms ease, border-color 110ms ease, background 110ms ease;
+  }
+  .slot.active {
+    border-color: #ffd08a;
+    background: rgba(86, 57, 39, 0.75);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(255, 178, 104, 0.2);
+  }
+  .slot canvas { width: 38px; height: 38px; image-rendering: pixelated; }
+  .slot .count {
+    position: absolute;
+    right: 6px;
+    bottom: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff1d6;
+    text-shadow: 0 1px 3px #000;
+  }
+  .slot .num {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    color: rgba(255, 236, 205, 0.5);
+  }
+  .hotbar-hint { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 240, 218, 0.55); }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 112px;
+    transform: translateX(-50%);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: #fff4dd;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transition: opacity 220ms ease, transform 220ms ease;
+    z-index: 12;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+
+  #danger-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 46%, rgba(255, 74, 44, 0.5) 100%);
+    transition: opacity 300ms ease;
+  }
+  #danger-vignette.on { opacity: 1; animation: vignettePulse 1.2s ease-in-out infinite; }
+  @keyframes vignettePulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+  /* ---------- pause ---------- */
+  #pause-screen { background: rgba(14, 21, 24, 0.66); backdrop-filter: blur(3px); }
+  .pause-card { padding: 28px 34px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .pause-card h2 { font-family: Georgia, serif; font-size: 30px; margin: 0; color: #fff2d6; }
+  .pause-card p { margin: 0; font-size: 13px; letter-spacing: 0.08em; color: #ffe2be; opacity: 0.85; }
+
+  /* ---------- end ---------- */
+  #end-screen {
+    background:
+      radial-gradient(ellipse at 50% 115%, rgba(255, 118, 74, 0.22), transparent 60%),
+      linear-gradient(180deg, rgba(12, 18, 22, 0.86), rgba(12, 18, 22, 0.58));
+  }
+  .end-card { text-align: center; display: grid; gap: 14px; justify-items: center; max-width: 640px; padding: 30px; }
+  .end-card h2 { font-family: Georgia, serif; font-size: clamp(38px, 6vw, 68px); margin: 0; line-height: 0.95; color: #fff1d0; text-shadow: 0 3px 0 #7f3a26, 0 14px 30px rgba(0,0,0,0.5); }
+  #end-screen.lost .end-card h2 { color: #ffd9cc; text-shadow: 0 3px 0 #772f22, 0 14px 30px rgba(0,0,0,0.55); }
+  #end-reason { font-size: 16px; color: #ffe7c9; opacity: 0.92; max-width: 480px; line-height: 1.5; }
+  .end-stats { display: flex; gap: 28px; margin: 8px 0 4px; }
+  .stat { display: grid; gap: 2px; }
+  .stat strong { font-family: Georgia, serif; font-size: 30px; color: #ffd08a; }
+  .stat span { font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(255, 238, 214, 0.65); }
+  .end-note { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 235, 210, 0.5); }
+
+  @media (max-width: 760px) {
+    .top-right { display: none; }
+    .score-panel, .rim-panel { min-width: 200px; }
+    .slot { width: 52px; height: 52px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Sunroot Isle: a floating voxel island whose rim crumbles while you grow Sunstones"></canvas>
+
+<div id="hud" class="layer hidden">
+  <div class="top-left">
+    <div class="panel score-panel">
+      <div class="score-label"><span>Sunstones</span><span class="goal" id="score-goal">goal 12</span></div>
+      <div class="score-value"><span id="score-count">0</span> <small>/ <span id="score-target">12</span></small></div>
+      <div class="pips" id="pips"></div>
+      <div class="goal-line" id="goal-line">Fill the sunbasket · 12 Sunstones</div>
+    </div>
+    <div class="panel rim-panel" id="rim-panel">
+      <div class="rim-row"><span class="rim-title">Rim collapse</span><span class="rim-time" id="rim-time">0:30</span></div>
+      <div class="rim-bar"><div class="rim-fill" id="rim-fill"></div></div>
+    </div>
+    <div class="panel seed-panel">
+      <span class="seed-dot"></span><span class="seed-label">Seeds</span><strong id="seed-count">6</strong>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="wave-tag" id="wave-tag">wave 0</div>
+    <div class="panel isle-panel">Isle standing<strong id="isle-percent">100%</strong></div>
+  </div>
+  <div id="crosshair"></div>
+  <div class="hotbar-wrap">
+    <div id="toast"></div>
+    <div class="panel hotbar" id="hotbar"></div>
+    <div class="hotbar-hint">LMB mine · RMB plant / build · 1–5 choose · R restart</div>
+  </div>
+</div>
+
+<div id="danger-vignette"></div>
+
+<div id="title-screen" class="screen">
+  <div class="title-top">
+    <div class="eyebrow">a floating voxel sandbox</div>
+    <h1>Sunroot <span>Isle</span></h1>
+    <div class="tagline">The isle is eating itself. Grow it back.</div>
+  </div>
+  <div class="title-mid">
+    <div class="card">
+      <h2>Grow</h2>
+      <p>Plant seeds in turf. Each grows <strong>seedling → stalk → sunbloom</strong> in three stages.</p>
+    </div>
+    <div class="card">
+      <h2>Brace</h2>
+      <p>Every <strong>30 seconds</strong> the island's rim crumbles inward. Build outward before the ground leaves.</p>
+    </div>
+    <div class="card">
+      <h2>Harvest</h2>
+      <p>Harvest <strong>12 Sunstones</strong> to fill the sunbasket. Fall, and the void keeps you.</p>
+    </div>
+  </div>
+  <div class="title-bottom">
+    <div class="controls">
+      <span><span class="key">WASD</span>walk</span>
+      <span><span class="key">MOUSE</span>look</span>
+      <span><span class="key">LMB</span>mine</span>
+      <span><span class="key">RMB</span>plant / build</span>
+      <span><span class="key">SPACE</span>jump</span>
+      <span><span class="key">1–5</span>hotbar</span>
+    </div>
+    <button class="btn" id="begin">Step onto the isle</button>
+    <div class="eyebrow" style="opacity:.55">click to look around · esc to pause</div>
+  </div>
+</div>
+
+<div id="pause-screen" class="screen hidden">
+  <div class="panel pause-card">
+    <div class="eyebrow">paused</div>
+    <h2>The isle waits</h2>
+    <p>Click below to take the mouse back.</p>
+    <button class="btn" id="resume">Resume</button>
+  </div>
+</div>
+
+<div id="end-screen" class="screen hidden">
+  <div class="end-card">
+    <div class="eyebrow" id="end-eyebrow">the isle decided</div>
+    <h2 id="end-title">The isle gave way</h2>
+    <div id="end-reason">You slipped past the last root.</div>
+    <div class="end-stats">
+      <div class="stat"><strong id="end-score">0</strong><span>sunstones</span></div>
+      <div class="stat"><strong id="end-wave">0</strong><span>waves</span></div>
+      <div class="stat"><strong id="end-time">0:00</strong><span>survived</span></div>
+    </div>
+    <button class="btn" id="restart">Grow it again</button>
+    <div class="end-note">or press R</div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
