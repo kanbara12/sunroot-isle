@@ -50,6 +50,12 @@ export class Garden {
         this.world.plants.delete(key);
         continue;
       }
+      // Roots need their ground: dig out the turf and the plant goes with it.
+      const ground = this.world.get(plant.x, plant.y - 1, plant.z);
+      if (ground !== BLOCK.TURF && ground !== BLOCK.SOIL) {
+        this.clearAt(plant.x, plant.y, plant.z);
+        continue;
+      }
       if (plant.stage >= 2 || now < plant.nextAt) continue;
       if (plant.stage === 0) {
         this.world.set(plant.x, plant.y, plant.z, BLOCK.STALK);

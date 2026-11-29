@@ -85,7 +85,7 @@ export class Player {
     const accel = this.onGround ? 16 : 6;
     const damping = Math.pow(0.0018, dt);
     this.velocity.x = wishX + (this.velocity.x - wishX) * (wishX === 0 ? damping : Math.max(0, 1 - accel * dt));
-    this.velocity.z = wishZ + (this.velocity.z - wishZ) * (wishX === 0 ? damping : Math.max(0, 1 - accel * dt));
+    this.velocity.z = wishZ + (this.velocity.z - wishZ) * (wishZ === 0 ? damping : Math.max(0, 1 - accel * dt));
 
     this.coyote = Math.max(0, this.coyote - dt);
     if (this.onGround) this.coyote = 0.12;

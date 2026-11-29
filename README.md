@@ -6,7 +6,7 @@ make.fun's "Make Minecraft (with a twist!)" bounty.
 You wake on a 64 × 64 block island floating in a peach sunset. Warm soil,
 blue-grey basalt, a single glowing ore, and a meadow of sunroots that grow if
 you give them ground to grow in. The island is not patient: every 30 seconds a
-ring of its rim crumbles into the sky, and the ring moves inward. Sixteen
+ring of its rim crumbles into the sky, and the ring moves inward. Twelve
 Sunstones is all you need to bring the isle into bloom — but the island is
 losing ground faster than it looks.
 
